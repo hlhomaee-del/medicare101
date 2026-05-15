@@ -176,6 +176,35 @@ textarea{width:100%; min-height:120px; border:2px solid #dfeaf7; border-radius:2
   .flash-inner{transform:none!important}
   .flashcard{min-height:auto; break-inside:avoid}
 }
+
+/* Full-color one-click PDF packet override */
+#printArea.print-packet{display:none}
+@media print{
+  *{ -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+  @page{ margin: .45in; size: letter; }
+  body{ background:#ffffff!important; color:#07173b!important; }
+  body > *:not(#printArea){ display:none!important; }
+  #printArea.print-packet{ display:block!important; width:100%!important; max-width:none!important; padding:0!important; margin:0!important; }
+  .print-cover{ border-radius:28px; padding:28px; background:linear-gradient(135deg,#07173b,#2748b8 45%,#8338ec)!important; color:white!important; page-break-after:always; }
+  .print-cover *{ color:white!important; }
+  .print-section{ page-break-before:auto; margin:0 0 24px; }
+  .print-section h2{ padding:12px 16px; border-radius:18px; background:linear-gradient(135deg,#dbeafe,#fef3c7,#dcfce7)!important; color:#07173b!important; border:1px solid #9bbcf7; }
+  .print-card{ break-inside:avoid; page-break-inside:avoid; border:1.5px solid #b9c9ef; border-radius:20px; padding:16px; margin:12px 0; background:linear-gradient(135deg,#ffffff,#f8fbff)!important; box-shadow:none!important; }
+  .print-lesson{ border-left:10px solid #3a86ff; }
+  .print-flash{ border-left:10px solid #8338ec; background:linear-gradient(135deg,#faf5ff,#ffffff)!important; }
+  .print-question{ border-left:10px solid #ffbe0b; }
+  .print-strategy{ border-radius:18px; padding:14px; margin:12px 0; background:linear-gradient(135deg,#fff7c2,#e8fff1,#e0f2fe)!important; border:1px solid #f4c542; color:#07203a!important; }
+  .print-good{ border-radius:16px; padding:12px; margin:9px 0; background:linear-gradient(135deg,#d7ffef,#f1fff8)!important; border-left:8px solid #06d6a0; color:#063b28!important; }
+  .print-bad{ border-radius:16px; padding:12px; margin:9px 0; background:linear-gradient(135deg,#ffe3ea,#fff7f9)!important; border-left:8px solid #ef476f; color:#4a0616!important; }
+  .print-hint{ border-radius:16px; padding:12px; margin:9px 0; background:linear-gradient(135deg,#e0f2fe,#fefce8)!important; border-left:8px solid #3a86ff; color:#07173b!important; }
+  .print-study{ border-radius:16px; padding:12px; margin:9px 0; background:linear-gradient(135deg,#fff1d6,#fff8eb)!important; border-left:8px solid #ff9f1c; color:#3b2100!important; }
+  .print-table{ width:100%; border-collapse:separate; border-spacing:0; margin:12px 0; overflow:hidden; border-radius:16px; }
+  .print-table th{ background:#07173b!important; color:white!important; padding:10px; text-align:left; }
+  .print-table td{ border:1px solid #d8e2f7; padding:10px; background:#ffffff!important; }
+  .print-badge{ display:inline-block; border-radius:999px; padding:6px 10px; margin:2px; background:#e0f2fe!important; color:#073b4c!important; font-weight:900; }
+  .print-page-break{ page-break-before:always; }
+}
+
 </style>
 </head>
 <body>
@@ -606,14 +635,42 @@ function copySummary(){
   const text=generateSummary();
   navigator.clipboard.writeText(text).then(()=>{document.getElementById('summaryBox').insertAdjacentHTML('beforeend','<p><strong>Copied.</strong></p>')});
 }
-function printFull(){
+function escPrint(v){
+  return String(v ?? '').replace(/[&<>\"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','\\':'\\','"':'&quot;'}[s]));
+}
+function printChoicesFor(q){
+  return q.options.map((o,i)=>{
+    const good=o.id===q.correct;
+    const cls=good?'print-good':'print-bad';
+    const label=good?'Correct answer':'Why this is not the best answer';
+    return `<div class="${cls}"><b>${letter(i)}. ${escPrint(o.text)}</b> <span class="print-badge">${label}</span><br>${escPrint(q.rationales[o.id]||'')}</div>`;
+  }).join('');
+}
+function buildFullMedicarePrintPacket(){
   saveReflection();
+  generateSummary();
   const print = document.getElementById('printArea');
-  print.innerHTML = `<h1>Medicare Mastery Lab — Printable Packet</h1>
-    <h2>Lessons</h2>${LESSONS.map(l=>`<div class="lesson-card"><h3>${l.icon} ${l.title}</h3><p>${l.body}</p><ul>${l.bullets.map(b=>`<li>${b}</li>`).join('')}</ul></div>`).join('')}
-    <h2>Flashcards</h2>${FLASHCARDS.map((c,i)=>`<div class="lesson-card"><h3>${i+1}. ${c.front}</h3><p><strong>Back:</strong> ${c.back}</p><p><strong>Concept check:</strong> ${c.check}</p><p><strong>Answer:</strong> ${c.answer}</p><p><strong>Study flag:</strong> ${studyCards[i]?'Need to study':'Not flagged'}</p></div>`).join('')}
-    <h2>Question Bank with Rationales</h2>${QUESTIONS.map((q,i)=>`<div class="q-card"><h3>Q${i+1}. ${q.stem}</h3>${q.options.map((o,j)=>`<p><strong>${letter(j)}. ${o.text}</strong> ${o.id===q.correct?'✓':''}<br>${q.rationales[o.id]}</p>`).join('')}</div>`).join('')}
-    <h2>Student Reflection</h2><div>${document.getElementById('summaryBox').innerHTML}</div>`;
+  print.className='print-area print-packet';
+  const practiceVals=Object.keys(practiceState);
+  const practiceGood=practiceVals.filter(i=>practiceState[i]===QUESTIONS[i].correct).length;
+  const score=localStorage.getItem('medicare_latestScore')||'Not submitted yet';
+  const studyFlash=Object.keys(studyCards).map(i=>FLASHCARDS[i]?.front).filter(Boolean);
+  const studyPractice=Object.keys(practiceFlags).map(i=>`Practice Q${Number(i)+1}: ${QUESTIONS[i]?.stem||''}`).filter(Boolean);
+  const studyList=[...studyFlash.map(x=>'Flashcard: '+x),...studyPractice];
+  const lessons=LESSONS.map((l,i)=>`<div class="print-card print-lesson"><span class="print-badge">Lesson ${i+1}</span> <span class="print-badge">${escPrint(l.tag)}</span><h3>${escPrint(l.icon)} ${escPrint(l.title)}</h3><p>${escPrint(l.body)}</p><ul>${l.bullets.map(b=>`<li>${escPrint(b)}</li>`).join('')}</ul><div class="print-strategy"><b>Strategy from Hilary:</b> ${escPrint(l.bullets[0] || l.body)}</div></div>`).join('');
+  const flash=FLASHCARDS.map((c,i)=>`<div class="print-card print-flash"><span class="print-badge">Flashcard ${i+1}</span>${studyCards[i]?'<span class="print-badge" style="background:#fff1d6!important;color:#5b3300!important">Need to study</span>':''}<h3>${escPrint(c.front)}</h3><p><b>Answer:</b> ${escPrint(c.back)}</p><div class="print-good"><b>Concept check:</b> ${escPrint(c.check)}<br><b>Correct answer:</b> ${escPrint(c.answer)}</div></div>`).join('');
+  const questions=QUESTIONS.map((q,i)=>`<div class="print-card print-question"><span class="print-badge">Question ${i+1}</span><h3>${escPrint(q.stem)}</h3><div class="print-strategy"><b>Strategy from Hilary:</b> ${escPrint(strategyFor(q))}</div>${printChoicesFor(q)}</div>`).join('');
+  const reflections=`<table class="print-table"><tr><th>Reflection Prompt</th><th>Student Response</th></tr><tr><td>Clues that helped</td><td>${escPrint(document.getElementById('ref1')?.value||'')}</td></tr><tr><td>Terms still confusing</td><td>${escPrint(document.getElementById('ref2')?.value||'')}</td></tr><tr><td>Review plan</td><td>${escPrint(document.getElementById('ref3')?.value||'')}</td></tr><tr><td>Claim-thinking rule</td><td>${escPrint(document.getElementById('ref4')?.value||'')}</td></tr></table>`;
+  print.innerHTML=`
+    <div class="print-cover"><h1>Medicare Mastery Lab</h1><h2>Full-Color Study Packet</h2><p>All lessons, flashcards, concept checks, question-bank answers, rationales, strategies, study flags, and reflections are included.</p><table class="print-table"><tr><th>Area</th><th>Status</th></tr><tr><td>Flashcards mastered</td><td>${Object.keys(mastered).length} / ${FLASHCARDS.length}</td></tr><tr><td>Guided practice</td><td>${practiceVals.length?`${practiceGood} / ${practiceVals.length} correct`:'Not completed'}</td></tr><tr><td>Latest challenge score</td><td>${escPrint(score)}</td></tr><tr><td>Need to study</td><td>${studyList.length?studyList.map(x=>'• '+escPrint(x)).join('<br>'):'None marked yet.'}</td></tr></table></div>
+    <div class="print-section"><h2>1. Medicare Lessons</h2>${lessons}</div>
+    <div class="print-section print-page-break"><h2>2. Flashcards + Concept Checks</h2>${flash}</div>
+    <div class="print-section print-page-break"><h2>3. Practice + Challenge Question Bank — Answers in Color</h2>${questions}</div>
+    <div class="print-section print-page-break"><h2>4. Reflection + Student Summary</h2>${reflections}<div class="print-card">${document.getElementById('summaryBox')?.innerHTML||''}</div></div>
+    <div class="print-section"><p><b>Instructional design by Hilary Homaii · All rights reserved</b></p></div>`;
+}
+function printFull(){
+  buildFullMedicarePrintPacket();
   setTimeout(()=>window.print(),100);
 }
 document.addEventListener('DOMContentLoaded',()=>{
