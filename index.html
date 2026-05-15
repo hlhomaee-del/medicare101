@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Medicare Mastery Lab | Interactive Billing & Coding Review</title>
+<style>
+:root{
+  --navy:#07173b; --ink:#13213c; --cyan:#1ecbe1; --mint:#45e6a5; --gold:#ffd166; --pink:#ff4fa3; --violet:#7b61ff; --orange:#ff9f1c; --red:#ef476f; --green:#06d6a0; --blue:#118ab2; --soft:#f8fbff;
+  --card:rgba(255,255,255,.88);
+  --shadow:0 18px 50px rgba(8,23,59,.18);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 8% 10%, rgba(255,79,163,.18), transparent 25%),
+    radial-gradient(circle at 88% 15%, rgba(30,203,225,.25), transparent 22%),
+    radial-gradient(circle at 55% 0%, rgba(255,209,102,.18), transparent 28%),
+    linear-gradient(135deg,#f8fbff 0%,#eef6ff 45%,#fff9f0 100%);
+}
+body:before, body:after{content:""; position:fixed; width:420px; height:420px; border-radius:50%; filter:blur(28px); opacity:.34; z-index:-1; pointer-events:none}
+body:before{left:-150px; top:180px; background:radial-gradient(circle,#ff4fa3 0%,#ffd166 46%,transparent 70%)}
+body:after{right:-130px; bottom:80px; background:radial-gradient(circle,#1ecbe1 0%,#7b61ff 48%,transparent 72%)}
+button,input,textarea{font:inherit}
+.hero{
+  min-height:92vh; padding:28px 5vw 42px; color:white; position:relative; overflow:hidden;
+  background:linear-gradient(135deg,#07173b 0%,#152b72 52%,#5f2eea 100%);
+}
+.hero:before{content:""; position:absolute; inset:-20%; background:radial-gradient(circle at 25% 25%, rgba(255,209,102,.22), transparent 25%), radial-gradient(circle at 75% 30%, rgba(69,230,165,.22), transparent 24%), radial-gradient(circle at 50% 90%, rgba(255,79,163,.18), transparent 30%); animation:floatBg 9s ease-in-out infinite alternate;}
+@keyframes floatBg{from{transform:translateY(-12px) rotate(0deg)}to{transform:translateY(14px) rotate(2deg)}}
+.hero-inner{position:relative; z-index:1; display:grid; grid-template-columns:1.1fr .9fr; gap:32px; align-items:center; max-width:1220px; margin:auto}
+.badge{display:inline-flex; align-items:center; gap:10px; padding:10px 14px; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(10px); font-weight:800; color:#fff}
+h1{font-size:clamp(2.5rem,6vw,5.4rem); line-height:.95; margin:20px 0 18px; letter-spacing:-.06em}
+.hero p{font-size:1.13rem; line-height:1.65; color:#eef4ff; max-width:760px}
+.cta-row{display:flex; flex-wrap:wrap; gap:14px; margin-top:24px}
+.btn{border:0; border-radius:18px; padding:14px 18px; cursor:pointer; font-weight:900; box-shadow:0 10px 25px rgba(0,0,0,.18); transition:.2s transform,.2s filter; text-decoration:none; display:inline-flex; align-items:center; gap:9px}
+.btn:hover{transform:translateY(-2px); filter:saturate(1.15)}
+.btn.primary{background:linear-gradient(135deg,var(--gold),#ff9f1c,#ff6b6b); color:#241200}
+.btn.secondary{background:rgba(255,255,255,.14); color:white; border:1px solid rgba(255,255,255,.35)}
+.btn.dark{background:linear-gradient(135deg,#07173b,#2546a3); color:white}
+.btn.green{background:linear-gradient(135deg,#00d084,#54f5bc,#b8ffe6); color:#032d20}
+.btn.red{background:linear-gradient(135deg,#ff4d6d,#ff8fab); color:white}
+.panel{background:var(--card); border:1px solid rgba(255,255,255,.6); box-shadow:var(--shadow); border-radius:32px; padding:26px; backdrop-filter:blur(16px)}
+.orbit{min-height:420px; position:relative}
+.center-card{position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); width:230px; height:230px; border-radius:42px; background:linear-gradient(135deg,#fff,#e7f7ff); display:grid; place-items:center; text-align:center; color:var(--navy); box-shadow:0 30px 80px rgba(0,0,0,.25); padding:22px; font-weight:950}
+.center-card span{font-size:4rem; display:block}
+.bubble{position:absolute; width:138px; height:138px; border-radius:36px; display:grid; place-items:center; text-align:center; padding:16px; color:white; font-weight:950; box-shadow:0 18px 35px rgba(0,0,0,.2); animation:bob 3s ease-in-out infinite alternate}
+.b1{left:2%; top:5%; background:linear-gradient(135deg,#06d6a0,#118ab2)}
+.b2{right:4%; top:8%; background:linear-gradient(135deg,#ff4fa3,#7b61ff); animation-delay:.4s}
+.b3{left:9%; bottom:4%; background:linear-gradient(135deg,#ff9f1c,#ffd166); color:#331b00; animation-delay:.7s}
+.b4{right:5%; bottom:8%; background:linear-gradient(135deg,#118ab2,#073b4c); animation-delay:1s}
+@keyframes bob{to{transform:translateY(16px) rotate(3deg)}}
+nav.sticky{position:sticky; top:0; z-index:20; background:rgba(255,255,255,.86); backdrop-filter:blur(18px); border-bottom:1px solid rgba(7,23,59,.08); padding:12px 5vw; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center}
+.navbtn{border:0; color:#07173b; padding:10px 13px; border-radius:999px; font-weight:950; cursor:pointer; box-shadow:0 8px 18px rgba(7,23,59,.10), inset 0 -3px 0 rgba(0,0,0,.10); transition:.18s transform,.18s filter}
+.navbtn:nth-child(1){background:linear-gradient(135deg,#d9ecff,#bfe9ff)}
+.navbtn:nth-child(2){background:linear-gradient(135deg,#fff1b8,#ffd166)}
+.navbtn:nth-child(3){background:linear-gradient(135deg,#d8fff1,#45e6a5)}
+.navbtn:nth-child(4){background:linear-gradient(135deg,#ffe3f2,#ff8fd0)}
+.navbtn:nth-child(5){background:linear-gradient(135deg,#e7ddff,#bba7ff)}
+.navbtn:nth-child(6){background:linear-gradient(135deg,#fff0da,#ffbd6b)}
+.navbtn:nth-child(7){background:linear-gradient(135deg,#07173b,#153276); color:white}
+.navbtn:nth-child(8){background:linear-gradient(135deg,#ebfff8,#9fffd8)}
+.navbtn:hover{transform:translateY(-2px); filter:saturate(1.15)}
+.navbtn.active{background:linear-gradient(135deg,#07173b,#7b61ff)!important; color:white; box-shadow:0 10px 26px rgba(7,23,59,.24)}
+section{padding:64px 5vw; max-width:1280px; margin:auto}
+body.page-mode section{display:none}
+body.page-mode section.active-page{display:block; min-height:calc(100vh - 120px); margin-top:24px; margin-bottom:32px; border-radius:38px; background:linear-gradient(135deg,rgba(255,255,255,.86),rgba(248,251,255,.74)); border:1px solid rgba(255,255,255,.78); box-shadow:0 24px 70px rgba(7,23,59,.13); backdrop-filter:blur(14px); animation:pageIn .28s ease}
+@keyframes pageIn{from{opacity:0; transform:translateY(12px)}to{opacity:1; transform:translateY(0)}}
+.section-title{display:flex; align-items:end; justify-content:space-between; gap:18px; margin-bottom:22px}
+.section-title h2{font-size:clamp(2rem,4vw,3.4rem); letter-spacing:-.045em; margin:0; color:var(--navy)}
+.section-title p{max-width:640px; line-height:1.6; color:#496079}
+.grid{display:grid; gap:18px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat{padding:20px; border-radius:28px; background:white; box-shadow:var(--shadow); border:1px solid #e6eef9}
+.stat strong{font-size:2.1rem; display:block; color:var(--navy)}
+.lesson-card{position:relative; overflow:hidden; min-height:310px; border-radius:30px; padding:25px; background:white; box-shadow:var(--shadow); border:1px solid #e6eef9}
+.lesson-card:before{content:""; position:absolute; inset:0; background:linear-gradient(135deg,rgba(30,203,225,.12),transparent 35%,rgba(255,209,102,.16)); pointer-events:none}
+.lesson-card .icon{font-size:3rem}
+.tag{display:inline-flex; padding:7px 10px; border-radius:999px; background:#eef4ff; color:#17327e; font-weight:950; font-size:.82rem}
+.lesson-card h3{font-size:1.55rem; margin:14px 0 8px; color:var(--navy)}
+.lesson-card p,.lesson-card li{line-height:1.55}
+.lesson-card ul{padding-left:20px}
+.card-stage{display:grid; grid-template-columns:320px 1fr; gap:24px; align-items:start}
+.flash-map{position:sticky; top:78px; background:var(--navy); color:white; padding:18px; border-radius:28px; box-shadow:var(--shadow)}
+.flash-map h3{margin:0 0 12px}
+.map-dots{display:flex; flex-wrap:wrap; gap:8px}
+.dot{width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-size:.8rem; cursor:pointer; background:#d9ecff; color:#07173b; font-weight:900; border:3px solid transparent; box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.dot.current{background:#073b4c; color:white; border-color:#fff}
+.dot.done{background:#06d6a0; color:#032d20}
+.dot.study{background:#ff9f1c; color:#331b00; border-color:#fff2d5}
+.flashcard.study .face{box-shadow:0 0 0 5px rgba(255,159,28,.35), var(--shadow)}
+.flashcard{min-height:400px; perspective:1200px; cursor:pointer}
+.flashcard button,.flashcard details,.flashcard summary{cursor:pointer}
+.flashcard .checkbox{cursor:default}
+.flash-inner{position:relative; width:100%; min-height:400px; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.2,.85,.2,1)}
+.flashcard.flipped .flash-inner{transform:rotateY(180deg)}
+.face{position:absolute; inset:0; backface-visibility:hidden; border-radius:34px; padding:32px 56px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow); border:1px solid rgba(255,255,255,.75); overflow:hidden}
+.flip-zone{position:absolute; top:0; bottom:0; width:42px; border:0; background:rgba(255,255,255,.16); color:inherit; font-weight:1000; font-size:1.15rem; cursor:pointer; display:grid; place-items:center; opacity:.9; box-shadow:none; border-radius:0}
+.front .flip-zone{background:rgba(7,23,59,.07); color:#07173b}
+.back .flip-zone{background:rgba(255,255,255,.14); color:#fff}
+.flip-zone.left{left:0}.flip-zone.right{right:0}
+.flip-zone:hover{opacity:1; filter:saturate(1.2); background:rgba(255,159,28,.35)}
+.study-chip{display:none; margin-top:12px; padding:9px 12px; border-radius:999px; background:#ff9f1c; color:#331b00; font-weight:1000; width:max-content}
+.study-chip.show{display:inline-flex}
+.front{background:linear-gradient(135deg,#ffffff,#eef8ff)}
+.back{background:linear-gradient(135deg,#07173b,#142f7c); color:white; transform:rotateY(180deg)}
+.flash-kicker{font-weight:950; color:#6c7890; text-transform:uppercase; letter-spacing:.08em}
+.back .flash-kicker{color:#ffd166}
+.flash-title{font-size:clamp(2.3rem,6vw,4.7rem); letter-spacing:-.05em; font-weight:1000; color:var(--navy)}
+.back .flash-title{color:white; font-size:2.4rem}
+.checkbox{background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.2); border-radius:22px; padding:16px; margin-top:14px}
+.flash-controls{display:flex; gap:12px; flex-wrap:wrap; margin-top:16px}
+.reveal-guard{display:inline-block; margin-top:12px; padding:10px 14px 14px; border-radius:18px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); cursor:default}
+.reveal-guard *{cursor:pointer}
+.practice-wrap{display:grid; grid-template-columns:1fr 330px; gap:24px; align-items:start}
+.q-card{background:white; border-radius:32px; box-shadow:var(--shadow); padding:26px; border:1px solid #e6eef9}
+.q-top{display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:15px}
+.q-stem{font-size:1.32rem; line-height:1.5; font-weight:850; color:var(--navy)}
+.options{display:grid; gap:12px; margin-top:20px}
+.opt{border:2px solid #dce8f7; background:#f8fbff; padding:15px 16px; border-radius:20px; text-align:left; cursor:pointer; display:flex; gap:12px; align-items:flex-start; transition:.18s; box-shadow:inset 0 -3px 0 rgba(7,23,59,.06)}
+.opt:nth-child(1){background:linear-gradient(135deg,#f2f8ff,#dff0ff)}
+.opt:nth-child(2){background:linear-gradient(135deg,#fff8df,#fff0b5)}
+.opt:nth-child(3){background:linear-gradient(135deg,#effff9,#d8fff1)}
+.opt:nth-child(4){background:linear-gradient(135deg,#fff0fa,#ffe1f1)}
+.opt:hover{transform:translateX(4px); border-color:#9edcff}
+.opt.correct{background:linear-gradient(135deg,#d8fff1,#ecfff8); border-color:#06d6a0; box-shadow:0 0 0 4px rgba(6,214,160,.12)}
+.opt.wrong{background:linear-gradient(135deg,#ffe3ea,#fff0f3); border-color:#ef476f; animation:shake .28s linear}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.letter{min-width:34px; height:34px; border-radius:12px; display:grid; place-items:center; background:#e4efff; color:#132f80; font-weight:1000}
+.rationale{display:none; margin-top:18px; border-radius:24px; overflow:hidden; border:1px solid #dbe8f8}
+.rationale.show{display:block}
+.teacher-note{background:linear-gradient(135deg,#fff7d6,#e9fff7); padding:18px; display:grid; grid-template-columns:78px 1fr; gap:16px; align-items:center}
+.avatar{width:76px; height:76px; border-radius:24px; background:linear-gradient(135deg,#ffe7a3,#fff); position:relative; display:grid; place-items:center; box-shadow:inset 0 -5px 0 rgba(0,0,0,.08)}
+.avatar:before{content:"👩🏼‍🏫"; font-size:2.75rem}
+.rat-list{background:#fff; padding:14px 18px}
+.rat-item{padding:13px; border-radius:17px; margin:9px 0; background:#f6f9ff; border-left:7px solid #9edcff; line-height:1.55}
+.rat-item.good{background:#eafff6; border-left-color:#06d6a0}
+.side-panel{position:sticky; top:82px; display:grid; gap:14px}
+.legend,.progress-box,.reflection-box{background:white; border-radius:28px; padding:18px; box-shadow:var(--shadow); border:1px solid #e6eef9}
+.legend-row{display:flex; align-items:center; gap:10px; margin:8px 0; font-weight:850}
+.legend-dot{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.16)}
+.unanswered{background:#bfe9ff}.current{background:#073b4c}.correctDot{background:#06d6a0}.missed{background:#ef476f}.flagged{background:#ff9f1c}
+.q-map{display:flex; flex-wrap:wrap; gap:8px}
+.qpill{width:36px; height:36px; border-radius:50%; border:0; display:grid; place-items:center; font-size:.78rem; cursor:pointer; font-weight:1000; color:#07173b; background:#bfe9ff; box-shadow:inset 0 -4px 0 rgba(0,0,0,.13); position:relative}
+.qpill.current{background:#073b4c; color:#fff}
+.qpill.correct{background:#06d6a0}
+.qpill.missed{background:#ef476f; color:white}
+.qpill.flag{background:#ff9f1c!important; color:#331b00!important; border:2px solid #fff2d5}
+.qpill.flag:after{content:"⚑"; position:absolute; right:-5px; top:-8px; color:#ff9f1c; font-size:1rem; filter:drop-shadow(0 1px 0 #fff)}
+.timer{padding:9px 13px; border-radius:999px; background:#07173b; color:white; font-weight:1000}
+.timer.danger{background:#ef476f; animation:pulse .7s infinite alternate}
+@keyframes pulse{to{transform:scale(1.05)}}
+textarea{width:100%; min-height:120px; border:2px solid #dfeaf7; border-radius:22px; padding:14px; resize:vertical; background:#fbfdff}
+.results{display:none; background:white; border-radius:32px; box-shadow:var(--shadow); border:1px solid #e6eef9; padding:24px; margin-top:20px}
+.results.show{display:block}
+.result-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+.cert{margin-top:18px; padding:22px; border-radius:28px; background:linear-gradient(135deg,#07173b,#153276); color:white}
+.print-area{display:none}
+.footer{padding:36px 5vw; text-align:center; color:#5f6f89}
+@media(max-width:960px){.hero-inner,.grid.three,.grid.two,.card-stage,.practice-wrap{grid-template-columns:1fr}.side-panel,.flash-map{position:relative; top:auto}.orbit{min-height:390px}.bubble{width:116px;height:116px}.result-grid{grid-template-columns:repeat(2,1fr)}}
+@media print{
+  body{background:white;color:#000}
+  body.page-mode section, body.page-mode section.active-page{display:block!important; min-height:auto; margin:0; border:0; box-shadow:none; background:white}
+  .hero,nav.sticky,.cta-row,.btn,.flash-controls,.side-panel .legend,#soundToggle{display:none!important}
+  section{padding:18px 0; max-width:100%}
+  .panel,.lesson-card,.q-card,.results,.legend,.progress-box,.reflection-box{box-shadow:none; border:1px solid #aaa; break-inside:avoid}
+  .grid.three,.grid.two,.practice-wrap,.card-stage{display:block}
+  .print-area{display:block}
+  .rationale{display:block}
+  .face{position:relative; min-height:auto; transform:none!important; backface-visibility:visible}
+  .back{transform:none!important; margin-top:10px}
+  .flash-inner{transform:none!important}
+  .flashcard{min-height:auto; break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div>
+      <div class="badge">✨ Medicare Mastery Lab · Chapter 14</div>
+      <h1>Turn Medicare into a claim-thinking adventure.</h1>
+      <p>This interactive review teaches the Medicare portion through colorful lessons, flip flashcards, clue-based practice, test mode, rationales for every option, reflection, and a print/save-as-PDF packet.</p>
+      <div class="cta-row">
+        <button class="btn primary" onclick="go('lessons')">Start Lesson Path</button>
+        <button class="btn secondary" onclick="go('flashcards')">Study Flashcards</button>
+        <button class="btn secondary" onclick="go('test')">Take Test</button>
+        <button class="btn green" onclick="printFull()">Print / Save PDF</button>
+      </div>
+    </div>
+    <div class="orbit">
+      <div class="center-card"><span>🧠</span>Medicare Thinking Map</div>
+      <div class="bubble b1">Part A<br>Facility</div>
+      <div class="bubble b2">Part B<br>Professional</div>
+      <div class="bubble b3">ABN · MSN<br>Forms</div>
+      <div class="bubble b4">Claims<br>Denials</div>
+    </div>
+  </div>
+</header>
+
+<nav class="sticky">
+  <button class="navbtn active" onclick="go('dashboard')">Dashboard</button>
+  <button class="navbtn" onclick="go('lessons')">Lessons</button>
+  <button class="navbtn" onclick="go('flashcards')">Flashcards</button>
+  <button class="navbtn" onclick="go('practice')">Practice</button>
+  <button class="navbtn" onclick="go('test')">Test</button>
+  <button class="navbtn" onclick="go('reflection')">Reflection</button>
+  <button class="navbtn" onclick="printFull()">Print PDF</button>
+  <button class="navbtn" id="soundToggle" onclick="toggleSound()">🔊 Sound On</button>
+</nav>
+
+<section id="dashboard">
+  <div class="section-title">
+    <h2>Mission Dashboard</h2>
+    <p>Students move from concept recognition to claim-level reasoning. The goal is not memorizing a list; the goal is reading the clue, naming the category, and choosing the payer/document/form/action.</p>
+  </div>
+  <div class="grid three">
+    <div class="stat"><strong id="statCards">0/22</strong>Flashcards mastered</div>
+    <div class="stat"><strong id="statPractice">0/30</strong>Practice questions attempted</div>
+    <div class="stat"><strong id="statScore">--</strong>Latest test score</div>
+  </div>
+</section>
+
+<section id="lessons">
+  <div class="section-title">
+    <h2>Color-Coded Lesson Path</h2>
+    <p>Each card gives students the mental category before they enter exam questions. The categories are deliberately organized by how questions try to trick them.</p>
+  </div>
+  <div class="grid three" id="lessonGrid"></div>
+</section>
+
+<section id="flashcards">
+  <div class="section-title">
+    <h2>Flip Flashcards + Concept Checks</h2>
+    <p>Click the flashcard to flip it. The answer stays hidden until students deliberately click Reveal answer. Mark mastered or Need to study as they go.</p>
+  </div>
+  <div class="card-stage">
+    <aside class="flash-map">
+      <h3>Card Collection Map</h3>
+      <div class="map-dots" id="flashDots"></div>
+      <p style="line-height:1.5;color:#dce8ff">Green means mastered. Dark means current. Light means not mastered yet.</p>
+    </aside>
+    <main>
+      <div class="flashcard" id="flashcard" onclick="handleCardClick(event)">
+        <div class="flash-inner">
+          <div class="face front">
+            <div>
+              <div class="flash-kicker">Front</div>
+              <div class="flash-title" id="cardFront"></div>
+            </div>
+            <p>Click the card to flip. The answer stays hidden until you press Reveal answer.</p><span class="study-chip" id="cardStudyChip">⚑ Need to study</span>
+          </div>
+          <div class="face back">
+            <div>
+              <div class="flash-kicker">Back</div>
+              <div class="flash-title" id="cardBackTitle"></div>
+              <p id="cardBack"></p>
+              <div class="checkbox">
+                <strong>Concept check:</strong>
+                <div id="cardCheck"></div>
+                <div class="reveal-guard" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()"><details class="answerReveal"><summary style="cursor:pointer;font-weight:900;margin-top:8px">Reveal answer</summary><p id="cardAnswer"></p></details></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flash-controls">
+        <button class="btn dark" onclick="prevCard(event)">← Previous</button>
+        <button class="btn green" onclick="masterCard(event)">✓ Mark mastered</button>
+        <button class="btn primary" onclick="studyCard(event)">⚑ Need to study</button>
+        <button class="btn dark" onclick="nextCard(event)">Next →</button>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="section-title">
+    <h2>Guided Practice Lab</h2>
+    <p>Immediate feedback appears after each answer. The “Strategy from Hilary” box shows how to read the clue instead of guessing from familiar words.</p>
+  </div>
+  <div class="practice-wrap">
+    <main>
+      <div class="q-card" id="practiceCard"></div>
+      <div class="flash-controls">
+        <button class="btn dark" onclick="movePractice(-1)">← Previous</button>
+        <button class="btn primary" onclick="flagPractice()">⚑ Need to study</button>
+        <button class="btn dark" onclick="movePractice(1)">Next →</button>
+      </div>
+    </main>
+    <aside class="side-panel">
+      <div class="legend">
+        <h3>Visual Legend</h3>
+        <div class="legend-row"><span class="legend-dot unanswered"></span>Unanswered</div>
+        <div class="legend-row"><span class="legend-dot current"></span>Current</div>
+        <div class="legend-row"><span class="legend-dot correctDot"></span>Correct</div>
+        <div class="legend-row"><span class="legend-dot missed"></span>Missed</div>
+        <div class="legend-row"><span class="legend-dot flagged"></span>Need to study</div>
+      </div>
+      <div class="progress-box">
+        <h3>Practice Map</h3>
+        <div class="q-map" id="practiceMap"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="test">
+  <div class="section-title">
+    <h2>30-Second Challenge Test</h2>
+    <p>One question at a time. Answer choices turn green or red. Flag questions for review, then submit the final test and print the full report.</p>
+  </div>
+  <div class="practice-wrap">
+    <main>
+      <div class="q-card" id="testCard"></div>
+      <div class="flash-controls">
+        <button class="btn primary" onclick="startTest()">Start / Restart Test</button>
+        <button class="btn dark" onclick="flagCurrent()">⚑ Flag</button>
+        <button class="btn green" onclick="submitTest()">Submit Test</button>
+      </div>
+      <div class="results" id="results"></div>
+    </main>
+    <aside class="side-panel">
+      <div class="legend">
+        <h3>Test Status</h3>
+        <div class="legend-row"><span class="legend-dot unanswered"></span>Unanswered</div>
+        <div class="legend-row"><span class="legend-dot current"></span>Current</div>
+        <div class="legend-row"><span class="legend-dot correctDot"></span>Correct</div>
+        <div class="legend-row"><span class="legend-dot missed"></span>Missed</div>
+        <div class="legend-row"><span class="legend-dot flagged"></span>Flagged</div>
+      </div>
+      <div class="progress-box">
+        <h3>Question Map</h3>
+        <div class="q-map" id="testMap"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="reflection">
+  <div class="section-title">
+    <h2>Reflection + Printable Study Plan</h2>
+    <p>Students should leave with their score, missed topics, and a clear plan for what to review next.</p>
+  </div>
+  <div class="grid two">
+    <div class="reflection-box">
+      <h3>1. What clues helped you most?</h3>
+      <textarea id="ref1" placeholder="Example: Part A = inpatient/facility; ABN must come before service..."></textarea>
+    </div>
+    <div class="reflection-box">
+      <h3>2. Which terms still confuse you?</h3>
+      <textarea id="ref2" placeholder="Example: QMB vs SLMB, Medigap vs Medicare SELECT..."></textarea>
+    </div>
+    <div class="reflection-box">
+      <h3>3. What will you review before the exam?</h3>
+      <textarea id="ref3" placeholder="Write 3 exact targets, not just 'study more'."></textarea>
+    </div>
+    <div class="reflection-box">
+      <h3>4. Write one claim-thinking rule in your own words.</h3>
+      <textarea id="ref4" placeholder="Example: If Medicare may not cover it, the ABN must come before the service."></textarea>
+    </div>
+  </div>
+  <div class="flash-controls">
+    <button class="btn green" onclick="saveReflection()">Save Reflection</button>
+    <button class="btn primary" onclick="generateSummary()">Generate Student Summary</button>
+    <button class="btn dark" onclick="copySummary()">Copy Summary</button>
+  </div>
+  <div class="results show" id="summaryBox"></div>
+</section>
+
+<div class="print-area" id="printArea"></div>
+<footer class="footer">Instructional design by Hilary Homaii · All rights reserved</footer>
+
+<script>
+const LESSONS = [{"title": "Original Medicare Map: Part A vs. Part B", "tag": "Foundation", "body": "Think of Original Medicare as two doors. Part A is the facility/inpatient door. Part B is the medical/outpatient/professional door. A student who can separate these two doors will immediately handle many claim, service, and enrollment questions more accurately.", "bullets": ["Part A: inpatient hospital, skilled nursing facility, hospice, some home health.", "Part B: physician services, outpatient care, durable medical equipment, preventive/medical services.", "Claim clue: Part A institutional billing points toward UB-04; professional outpatient services point toward CMS-1500."], "icon": "🏥"}, {"title": "Medicare Advantage, Drug Coverage, and Supplemental Coverage", "tag": "Plan Types", "body": "Part C does not simply mean another benefit in Original Medicare. It means Medicare Advantage: private plans approved by Medicare that provide Part A and B benefits. Part D is prescription drug coverage. Medigap helps pay the financial gaps left by Original Medicare.", "bullets": ["Part C: managed care/private plans providing Medicare benefits.", "Part D: prescription medication coverage.", "Medigap: supplemental coverage for costs Original Medicare does not fully cover.", "Medicare SELECT: network-based Medigap option."], "icon": "🧭"}, {"title": "Enrollment Logic", "tag": "Timing", "body": "Enrollment questions usually test the timeline. The Initial Enrollment Period is 7 months. If the person misses it, the General Enrollment Period runs January 1 through March 31. A Special Enrollment Period protects people who delayed Part B because they had qualifying employer coverage.", "bullets": ["IEP: 3 months before, birthday month, 3 months after = 7 months.", "GEP: January 1–March 31 after missing the normal window.", "SEP: used when a person delayed Part B due to qualifying coverage."], "icon": "📅"}, {"title": "Low-Income Medicare Help: QMB, SLMB, QDWI", "tag": "Assistance", "body": "These programs sound similar, so students should attach each one to the exact bill it helps pay. QMB is broad. SLMB is Part B premium support. QDWI is for certain disabled working individuals who lost free Part A after returning to work.", "bullets": ["QMB: Part A and B premiums, deductibles, coinsurance/copayments.", "SLMB: Part B premiums.", "QDWI: Part A premiums for qualifying disabled working individuals."], "icon": "🛟"}, {"title": "ABN, MSN, RA: Who Receives What?", "tag": "Documents", "body": "Document questions are traps because the words sound administrative. ABN is given before a service that may not be covered. MSN is the patient-facing Medicare Summary Notice. Remittance advice is for the provider/biller.", "bullets": ["ABN: before service/treatment when Medicare may deny payment.", "MSN: patient-facing explanation of Medicare activity.", "RA: provider-facing payer payment/denial information."], "icon": "📄"}, {"title": "Payer Logic and Denials", "tag": "Claims", "body": "Medicare denial questions usually test the exact Medicare phrase. Medical necessity means the service must be reasonable and necessary. Conditional primary payer status can occur when a plan that is primary to Medicare denies payment and the denial is under appeal.", "bullets": ["Medical necessity: reasonable and necessary.", "Conditional payment: used when primary payer responsibility is unresolved under certain rules.", "ABN protects the patient’s right to decide before accepting possible financial responsibility."], "icon": "⚖️"}];
+const FLASHCARDS = [{"front": "Part A", "back": "Inpatient/facility side: hospital, skilled nursing facility, hospice, some home health.", "check": "A Medicare question mentions inpatient hospital and SNF. Which Part?", "answer": "Part A"}, {"front": "Part B", "back": "Medical/outpatient side: physician services, outpatient hospital care, DME, preventive/medical services.", "check": "A question mentions physician services and durable medical equipment. Which Part?", "answer": "Part B"}, {"front": "Part C", "back": "Medicare Advantage: private Medicare-approved plans that provide Part A and Part B benefits.", "check": "Managed care/private fee-for-service Medicare plan clue points to which Part?", "answer": "Part C"}, {"front": "Part D", "back": "Prescription drug coverage added to Medicare through approved drug plans/arrangements.", "check": "Medication coverage added to Original Medicare = which Part?", "answer": "Part D"}, {"front": "UB-04", "back": "Institutional claim form, especially facility/hospital billing such as Medicare Part A claims.", "check": "Medicare Part A institutional claim uses which form?", "answer": "UB-04"}, {"front": "CMS-1500", "back": "Professional claim form for physician/supplier services, often tied to Part B professional claims.", "check": "Professional outpatient provider claim usually uses which form?", "answer": "CMS-1500"}, {"front": "MSN", "back": "Medicare Summary Notice: patient-facing explanation of Medicare services and payment activity.", "check": "Which document is mailed to Medicare beneficiaries as a type of EOB?", "answer": "MSN"}, {"front": "ABN", "back": "Advance Beneficiary Notice of Noncoverage: must be given before service/treatment when Medicare may not pay.", "check": "When should an ABN be presented?", "answer": "Before the service or treatment"}, {"front": "Medigap", "back": "Supplemental insurance to help cover costs not paid by Original Medicare.", "check": "Original Medicare gaps are helped by what coverage?", "answer": "Medigap"}, {"front": "Medicare SELECT", "back": "Network-based Medigap policy; enrollees use network providers for full benefits, often lower premiums.", "check": "Which Medigap type requires network providers for full benefits?", "answer": "Medicare SELECT"}, {"front": "PACE", "back": "Combined Medicare/Medicaid option: medical, social, and long-term care for frail community-dwelling elders.", "check": "Combination program for frail elders living in the community?", "answer": "PACE"}, {"front": "QMB", "back": "Pays Part A and B premiums, deductibles, coinsurance/copayments for eligible low-income beneficiaries.", "check": "Which program covers broad A/B cost sharing?", "answer": "QMB"}, {"front": "SLMB", "back": "Specified Low-Income Medicare Beneficiary: helps pay Part B premiums.", "check": "Which program helps pay Part B premiums?", "answer": "SLMB"}, {"front": "QDWI", "back": "Qualified Disabled Working Individual: helps certain disabled working individuals pay Part A premiums after returning to work.", "check": "Returned to work, lost premium-free Part A: which program?", "answer": "QDWI"}, {"front": "IEP = 7 months", "back": "3 months before age 65 month + birthday month + 3 months after.", "check": "How long is Medicare Initial Enrollment Period?", "answer": "7 months"}, {"front": "GEP", "back": "General Enrollment Period: January 1 through March 31 for people who missed initial/special enrollment.", "check": "Missed the normal Part B window and no SEP. Which period?", "answer": "General Enrollment Period"}, {"front": "SEP", "back": "Special Enrollment Period: for qualifying delayed Part B enrollment, often due to employer coverage.", "check": "Still working with employer coverage at 65 and delayed Part B: which period later?", "answer": "Special Enrollment Period"}, {"front": "Benefit Period", "back": "Begins first day of hospitalization and ends after 60 consecutive days out of hospital/SNF.", "check": "How many days out to end a Medicare benefit period?", "answer": "60 days"}, {"front": "Lifetime Reserve Days", "back": "60 lifetime reserve days; used once during a beneficiary’s lifetime.", "check": "How many lifetime reserve days?", "answer": "60 days"}, {"front": "Opt-out Provider", "back": "Provider signs agreement to be excluded from Medicare and privately contracts with Medicare patients.", "check": "Provider excluded by signed agreement is called what?", "answer": "Opt-out provider"}, {"front": "Medical Necessity", "back": "Medicare phrase: service must be reasonable and necessary.", "check": "Medical necessity denial means service was not what?", "answer": "Reasonable and necessary"}, {"front": "Roster Billing", "back": "Simplified billing for mass PPV and influenza vaccination programs.", "check": "Roster billing commonly supports which mass programs?", "answer": "PPV and influenza vaccination"}];
+const QUESTIONS = [{"num": 1, "stem": "Which program pays for inpatient hospital critical care access, skilled nursing facility stays, hospice care, and some home health care?", "options": [{"id": "I0_C0", "text": "Medicare Part A"}, {"id": "I0_C1", "text": "Medicare Part B"}, {"id": "I0_C2", "text": "Medicare Part C"}, {"id": "I0_C3", "text": "Medicare Part D"}], "correct": "I0_C0", "topic": "Medicare", "correctText": "Medicare Part A", "rationales": {"I0_C0": "Correct. Hospital/inpatient side of Original Medicare: inpatient hospital care, skilled nursing facility care after qualifying hospitalization, hospice, and some home health.", "I0_C1": "Not best. Medical/outpatient side of Original Medicare: physician services, outpatient hospital care, preventive services, and durable medical equipment.", "I0_C2": "Not best. Medicare Advantage: private plans approved by Medicare that provide Part A and Part B benefits, often with managed-care rules.", "I0_C3": "Not best. Prescription drug coverage added to Medicare through approved drug plans or certain Medicare Advantage/cost/PFFS/MSA arrangements."}}, {"num": 2, "stem": "Which program pays for physician services, outpatient hospital care, and durable medical equipment?", "options": [{"id": "I1_C0", "text": "Medicare Part A"}, {"id": "I1_C1", "text": "Medicare Part B"}, {"id": "I1_C2", "text": "Medicare Part C"}, {"id": "I1_C3", "text": "Medicare Part D"}], "correct": "I1_C1", "topic": "Medicare", "correctText": "Medicare Part B", "rationales": {"I1_C0": "Not best. Hospital/inpatient side of Original Medicare: inpatient hospital care, skilled nursing facility care after qualifying hospitalization, hospice, and some home health.", "I1_C1": "Correct. Medical/outpatient side of Original Medicare: physician services, outpatient hospital care, preventive services, and durable medical equipment.", "I1_C2": "Not best. Medicare Advantage: private plans approved by Medicare that provide Part A and Part B benefits, often with managed-care rules.", "I1_C3": "Not best. Prescription drug coverage added to Medicare through approved drug plans or certain Medicare Advantage/cost/PFFS/MSA arrangements."}}, {"num": 3, "stem": "Which program includes managed care and private fee-for-service plans that provide contracted care to Medicare patients?", "options": [{"id": "I2_C0", "text": "Medicare Part A"}, {"id": "I2_C1", "text": "Medicare Part B"}, {"id": "I2_C2", "text": "Medicare Part C"}, {"id": "I2_C3", "text": "Medicare Part D"}], "correct": "I2_C2", "topic": "Medicare", "correctText": "Medicare Part C", "rationales": {"I2_C0": "Not best. Hospital/inpatient side of Original Medicare: inpatient hospital care, skilled nursing facility care after qualifying hospitalization, hospice, and some home health.", "I2_C1": "Not best. Medical/outpatient side of Original Medicare: physician services, outpatient hospital care, preventive services, and durable medical equipment.", "I2_C2": "Correct. Medicare Advantage: private plans approved by Medicare that provide Part A and Part B benefits, often with managed-care rules.", "I2_C3": "Not best. Prescription drug coverage added to Medicare through approved drug plans or certain Medicare Advantage/cost/PFFS/MSA arrangements."}}, {"num": 4, "stem": "Which program added prescription medication coverage to the original Medicare plan, some Medicare cost plans, some Medicare private fee-for-service plans, and Medicare medical Savings Account Plans?", "options": [{"id": "I3_C0", "text": "Medicare Part A"}, {"id": "I3_C1", "text": "Medicare Part B"}, {"id": "I3_C2", "text": "Medicare Part C"}, {"id": "I3_C3", "text": "Medicare Part D"}], "correct": "I3_C3", "topic": "Medicare", "correctText": "Medicare Part D", "rationales": {"I3_C0": "Not best. Hospital/inpatient side of Original Medicare: inpatient hospital care, skilled nursing facility care after qualifying hospitalization, hospice, and some home health.", "I3_C1": "Not best. Medical/outpatient side of Original Medicare: physician services, outpatient hospital care, preventive services, and durable medical equipment.", "I3_C2": "Not best. Medicare Advantage: private plans approved by Medicare that provide Part A and Part B benefits, often with managed-care rules.", "I3_C3": "Correct. Prescription drug coverage added to Medicare through approved drug plans or certain Medicare Advantage/cost/PFFS/MSA arrangements."}}, {"num": 5, "stem": "Which insurance claim is submitted to receive reimbursement under Medicare Part A?", "options": [{"id": "I4_C0", "text": "CMS-1500"}, {"id": "I4_C1", "text": "CMS-1500 or UB-04"}, {"id": "I4_C2", "text": "CMS-1500 and UB-04"}, {"id": "I4_C3", "text": "UB-04"}], "correct": "I4_C3", "topic": "Medicare", "correctText": "UB-04", "rationales": {"I4_C0": "Not best. Professional claim form used for physician/supplier outpatient professional services, commonly linked with Part B professional claims.", "I4_C1": "Not best. This is too broad when the question asks specifically for a Medicare Part A institutional claim.", "I4_C2": "Not best. Both forms are not submitted together for the same Part A institutional reimbursement question.", "I4_C3": "Correct. Institutional claim form used by hospitals and facilities, including Medicare Part A institutional billing."}}, {"num": 6, "stem": "The Medicare Summary Notice (MSN) is mailed to Medicare patients as a type of monthly __________.", "options": [{"id": "I5_C0", "text": "advance beneficiary notice"}, {"id": "I5_C1", "text": "explanation of benefits"}, {"id": "I5_C2", "text": "insurance claim"}, {"id": "I5_C3", "text": "remittance advice"}], "correct": "I5_C1", "topic": "Medicare", "correctText": "explanation of benefits", "rationales": {"I5_C0": "Not best. ABN is a notice given before a service when Medicare may not pay; it is not the monthly patient summary.", "I5_C1": "Correct. A patient-facing explanation showing services, charges, approved amounts, and what the plan paid or did not pay.", "I5_C2": "Not best. A claim is submitted by provider/supplier for payment; it is not the patient's monthly explanation document.", "I5_C3": "Not best. RA goes to the provider/biller to explain payer payment/denial details, not the beneficiary's monthly MSN."}}, {"num": 7, "stem": "Which applies when the physician and a qualified nonphysician provider each personally perform a substantive portion of a medical necessary evaluation and management service for the same patient on the same date of service?", "options": [{"id": "I6_C0", "text": "durable medical equipment claims processing"}, {"id": "I6_C1", "text": "Medicare split/shared visit payment policy"}, {"id": "I6_C2", "text": "special handling of Medicare claims"}, {"id": "I6_C3", "text": "telehealth evaluation and management services"}], "correct": "I6_C1", "topic": "Medicare", "correctText": "Medicare split/shared visit payment policy", "rationales": {"I6_C0": "Not best. DME processing is about equipment claims, not shared E/M work by two providers.", "I6_C1": "Correct. Applies when physician and qualified nonphysician practitioner each perform a substantive portion of an E/M service on the same patient and date.", "I6_C2": "Not best. Too vague; the stem describes a specific E/M split/shared policy.", "I6_C3": "Not best. Telehealth concerns remote E/M delivery, not a split/shared encounter by two providers."}}, {"num": 8, "stem": "Medicare beneficiaries can also obtain supplemental insurance to help cover costs not reimbursed by the original Medicare plan. This type of coverage is called __________.", "options": [{"id": "I7_C0", "text": "Medicaid"}, {"id": "I7_C1", "text": "Medicare PLUS"}, {"id": "I7_C2", "text": "Medigap"}, {"id": "I7_C3", "text": "PACE"}], "correct": "I7_C2", "topic": "Medicare", "correctText": "Medigap", "rationales": {"I7_C0": "Not best. Medicaid is a public assistance program for eligible low-income individuals, not supplemental insurance for Original Medicare gaps.", "I7_C1": "Not best. Not the standard term for Medicare supplemental coverage.", "I7_C2": "Correct. Medigap is private supplemental insurance, not Medicaid crossover.", "I7_C3": "Not best. PACE combines Medicare/Medicaid services for frail older adults living in the community; it is not general Medigap."}}, {"num": 9, "stem": "An initial enrollment period (IEP) that provides an opportunity for the individual to enroll in Medicare Part A and/or Part B is for a period of __________ months.", "options": [{"id": "I8_C0", "text": "3"}, {"id": "I8_C1", "text": "6"}, {"id": "I8_C2", "text": "7"}, {"id": "I8_C3", "text": "9"}], "correct": "I8_C2", "topic": "Medicare", "correctText": "7", "rationales": {"I8_C0": "Not best. Too short; the Medicare initial enrollment period includes months before, the birthday month, and months after turning 65.", "I8_C1": "Not best. Longer than the standard opt-out period.", "I8_C2": "Correct. Initial Enrollment Period is 7 months: 3 months before, the month of turning 65, and 3 months after.", "I8_C3": "Not best. Too long for the standard initial enrollment period."}}, {"num": 10, "stem": "Individuals who wait until they turn 65 to apply for Medicare will cause a delay in the start of Part B coverage because they will have to wait until the next __________ enrollment period, which is held January 1 through March 31 of each year, with Part B coverage starting on July 1 of that year.", "options": [{"id": "I9_C0", "text": "beneficiary"}, {"id": "I9_C1", "text": "general"}, {"id": "I9_C2", "text": "initial"}, {"id": "I9_C3", "text": "special"}], "correct": "I9_C1", "topic": "Medicare", "correctText": "general", "rationales": {"I9_C0": "Not best. A beneficiary is the person covered; it is not the name of the Part B sign-up period.", "I9_C1": "Correct. The General Enrollment Period runs January 1 through March 31 for people who missed initial/special enrollment.", "I9_C2": "Not best. Initial enrollment is the first 7-month window around age 65; the question describes waiting after that window.", "I9_C3": "Not best. Special enrollment applies when qualifying coverage/employment lets a person delay Part B without waiting for general enrollment."}}, {"num": 11, "stem": "Mary Smith is working full-time and enrolled in Medicare Part A at age 65. She decided not to enroll in Medicare Part B at that time because her employer group health insurance coverage reimburses for physician and other outpatient encounters. Mary is eligible to enroll in Medicare Part B anytime during a(n) __________ enrollment period, which is a set time when individuals can sign up for Medicare Part B if they did not enroll when they applied for Medicare Part A.", "options": [{"id": "I10_C0", "text": "beneficiary"}, {"id": "I10_C1", "text": "general"}, {"id": "I10_C2", "text": "initial"}, {"id": "I10_C3", "text": "special"}], "correct": "I10_C3", "topic": "Medicare", "correctText": "special", "rationales": {"I10_C0": "Not best. A beneficiary is the person covered; it is not the name of the Part B sign-up period.", "I10_C1": "Not best. The General Enrollment Period runs January 1 through March 31 for people who missed initial/special enrollment.", "I10_C2": "Not best. Initial enrollment is the first 7-month window around age 65; the question describes waiting after that window.", "I10_C3": "Correct. Special enrollment applies when qualifying coverage/employment lets a person delay Part B without waiting for general enrollment."}}, {"num": 12, "stem": "Which program helps individuals whose assets are not low enough to qualify them for Medicaid by requiring states to pay their Medicare Part A and B premiums, deductibles, and coinsurance amounts?", "options": [{"id": "I11_C0", "text": "qualified Medicare beneficiary program"}, {"id": "I11_C1", "text": "qualified disabled working individual"}, {"id": "I11_C2", "text": "qualifying individual"}, {"id": "I11_C3", "text": "specified low-income Medicare beneficiary"}], "correct": "I11_C0", "topic": "Medicare", "correctText": "qualified Medicare beneficiary program", "rationales": {"I11_C0": "Correct. QMB helps pay Part A and B premiums, deductibles, coinsurance, and copayments for eligible low-income beneficiaries.", "I11_C1": "Not best. QDWI helps pay Part A premiums for certain disabled people who returned to work and lost premium-free Part A.", "I11_C2": "Not best. QI generally helps pay Part B premiums for eligible people; it does not cover the full A/B cost-sharing package like QMB.", "I11_C3": "Not best. SLMB helps pay Part B premiums for eligible low-income Medicare beneficiaries."}}, {"num": 13, "stem": "Which program helps low-income individuals by requiring states to pay their Medicare Part B premiums?", "options": [{"id": "I12_C0", "text": "qualified Medicare beneficiary program"}, {"id": "I12_C1", "text": "qualified disabled working individual"}, {"id": "I12_C2", "text": "Programs of All-Inclusive Care for the Elderly"}, {"id": "I12_C3", "text": "specified low-income Medicare beneficiary"}], "correct": "I12_C3", "topic": "Medicare", "correctText": "specified low-income Medicare beneficiary", "rationales": {"I12_C0": "Not best. QMB helps pay Part A and B premiums, deductibles, coinsurance, and copayments for eligible low-income beneficiaries.", "I12_C1": "Not best. QDWI helps pay Part A premiums for certain disabled people who returned to work and lost premium-free Part A.", "I12_C2": "Not best. PACE coordinates medical/social/long-term care for frail community-dwelling elders; not the Part B premium-only assistance answer.", "I12_C3": "Correct. SLMB helps pay Part B premiums for eligible low-income Medicare beneficiaries."}}, {"num": 14, "stem": "Which program helps individuals who received Social Security and Medicare because of disability, but who lost their Social Security benefits and free Medicare Part A because they returned to work and their earnings exceed the limit allowed, by requiring states to pay their Medicare Part A premiums?", "options": [{"id": "I13_C0", "text": "qualified Medicare beneficiary program"}, {"id": "I13_C1", "text": "qualified disabled working individual"}, {"id": "I13_C2", "text": "qualifying individual"}, {"id": "I13_C3", "text": "specified low-income Medicare beneficiary"}], "correct": "I13_C1", "topic": "Medicare", "correctText": "qualified disabled working individual", "rationales": {"I13_C0": "Not best. QMB helps pay Part A and B premiums, deductibles, coinsurance, and copayments for eligible low-income beneficiaries.", "I13_C1": "Correct. QDWI helps pay Part A premiums for certain disabled people who returned to work and lost premium-free Part A.", "I13_C2": "Not best. QI generally helps pay Part B premiums for eligible people; it does not cover the full A/B cost-sharing package like QMB.", "I13_C3": "Not best. SLMB helps pay Part B premiums for eligible low-income Medicare beneficiaries."}}, {"num": 15, "stem": "A Medicare benefit period begins with the first day of hospitalization and ends when the patient has been out of the hospital for __________ consecutive days.", "options": [{"id": "I14_C0", "text": "10"}, {"id": "I14_C1", "text": "30"}, {"id": "I14_C2", "text": "60"}, {"id": "I14_C3", "text": "90"}], "correct": "I14_C2", "topic": "Medicare", "correctText": "60", "rationales": {"I14_C0": "Not best. Not enough days to end a Medicare benefit period.", "I14_C1": "Not best. Too short; many clinical follow-up windows use 30 days, but the Medicare benefit period rule uses 60.", "I14_C2": "Correct. A Medicare benefit period ends after the patient has been out of the hospital or SNF for 60 consecutive days.", "I14_C3": "Not best. Too long for ending the benefit period; 90 is more commonly confused with inpatient day limits/reserve-day context."}}, {"num": 16, "stem": "Medicare lifetime reserve days, which total __________ days, are used once during a patient’s lifetime and are usually reserved for use during the patient’s final, terminal hospital stay.", "options": [{"id": "I15_C0", "text": "30"}, {"id": "I15_C1", "text": "60"}, {"id": "I15_C2", "text": "90"}, {"id": "I15_C3", "text": "120"}], "correct": "I15_C1", "topic": "Medicare", "correctText": "60", "rationales": {"I15_C0": "Not best. Too short; many clinical follow-up windows use 30 days, but the Medicare benefit period rule uses 60.", "I15_C1": "Correct. A Medicare benefit period ends after the patient has been out of the hospital or SNF for 60 consecutive days.", "I15_C2": "Not best. Too long for ending the benefit period; 90 is more commonly confused with inpatient day limits/reserve-day context.", "I15_C3": "Not best. Too high; lifetime reserve days total 60."}}, {"num": 17, "stem": "Which is an autonomous, centrally administered program of coordinated inpatient and outpatient palliative (relief of symptoms) services for terminally ill patients and their families?", "options": [{"id": "I16_C0", "text": "home health"}, {"id": "I16_C1", "text": "hospice"}, {"id": "I16_C2", "text": "hospital"}, {"id": "I16_C3", "text": "respite"}], "correct": "I16_C1", "topic": "Medicare", "correctText": "hospice", "rationales": {"I16_C0": "Not best. Home health is care delivered at home when criteria are met; it is not the autonomous palliative terminal-care program.", "I16_C1": "Correct. Hospice is coordinated palliative care for terminally ill patients and their families.", "I16_C2": "Not best. Hospital is a facility setting, not the specialized palliative program named in the stem.", "I16_C3": "Not best. Respite is short-term relief for caregivers; it is not the full terminal-care program."}}, {"num": 18, "stem": "Which is the term for short-term care provided by another caregiver, so the usual caregiver can rest?", "options": [{"id": "I17_C0", "text": "home health care"}, {"id": "I17_C1", "text": "hospice care"}, {"id": "I17_C2", "text": "hospital care"}, {"id": "I17_C3", "text": "respite care"}], "correct": "I17_C3", "topic": "Medicare", "correctText": "respite care", "rationales": {"I17_C0": "Not best. Home health services support care at home; respite specifically gives the usual caregiver a break.", "I17_C1": "Not best. Hospice may include respite, but the term for caregiver relief itself is respite care.", "I17_C2": "Not best. Hospital care is a setting/type of inpatient care, not caregiver relief.", "I17_C3": "Correct. Short-term care by another caregiver so the usual caregiver can rest."}}, {"num": 19, "stem": "Private fee-for-service (PFFS) plans are offered by private insurance companies in some regions of the country, and Medicare pays a pre-established amount of money each month to the insurance company, which decides how much it will pay for services. Such plans reimburse providers on a fee-for-service basis and are authorized to charge enrollees up to __________ percent of the plan’s payment schedule.", "options": [{"id": "I18_C0", "text": "50"}, {"id": "I18_C1", "text": "80"}, {"id": "I18_C2", "text": "100"}, {"id": "I18_C3", "text": "115"}], "correct": "I18_C3", "topic": "Medicare", "correctText": "115", "rationales": {"I18_C0": "Not best. Too low; PFFS plans may charge up to 115% of the plan payment schedule in this context.", "I18_C1": "Not best. Sounds like a payment percentage but not the PFFS charge limit tested here.", "I18_C2": "Not best. Means the plan schedule itself, but the tested limit allows above that schedule.", "I18_C3": "Correct. PFFS plans may be authorized to charge enrollees up to 115% of the plan payment schedule."}}, {"num": 20, "stem": "Medicare special needs plans cover all Medicare __________ health care services for individuals who can benefit the most from special care for chronic illnesses, care management of multiple diseases, and focused care management.", "options": [{"id": "I19_C0", "text": "Part A only"}, {"id": "I19_C1", "text": "Part B only"}, {"id": "I19_C2", "text": "Parts A and B"}, {"id": "I19_C3", "text": "Parts A, B, and D"}], "correct": "I19_C2", "topic": "Medicare", "correctText": "Parts A and B", "rationales": {"I19_C0": "Not best. Special Needs Plans cover all Medicare Part A and Part B health care services, not Part A alone.", "I19_C1": "Not best. SNP coverage is not limited to outpatient/medical services.", "I19_C2": "Correct. Medicare SNPs cover all Medicare Part A and Part B health care services for targeted populations.", "I19_C3": "Not best. Many plans may include drug coverage, but the tested wording asks for all Medicare health care services: Parts A and B."}}, {"num": 21, "stem": "Which is a type of HMO that works in much the same way and has some of the same rules as a Medicare Advantage Plan, except that the individual receives health care from a non-network provider, and the original Medicare plan covers the services? The individual pays Medicare Part A and Part B coinsurance and deductibles.", "options": [{"id": "I20_C0", "text": "Medicare Advantage"}, {"id": "I20_C1", "text": "Medicare Cost Plan"}, {"id": "I20_C2", "text": "Medicare Supplementary Insurance"}, {"id": "I20_C3", "text": "Medicare SELECT"}], "correct": "I20_C1", "topic": "Medicare", "correctText": "Medicare Cost Plan", "rationales": {"I20_C0": "Not best. A broad private-plan category; the described HMO-like plan where Original Medicare covers out-of-network services is a Medicare Cost Plan.", "I20_C1": "Correct. A plan similar to an HMO but with Original Medicare covering services from non-network providers under Part A/B cost-sharing.", "I20_C2": "Not best. General Medigap coverage; not the HMO-like cost plan described.", "I20_C3": "Not best. A Medigap option requiring network providers for full benefits, not the cost plan described."}}, {"num": 22, "stem": "Which is a combination Medicare and Medicaid option that combines medical, social, and long-term care services for frail people who live and receive health care in the community?", "options": [{"id": "I21_C0", "text": "Medicare SELECT"}, {"id": "I21_C1", "text": "PACE"}, {"id": "I21_C2", "text": "QMBP"}, {"id": "I21_C3", "text": "SLMB"}], "correct": "I21_C1", "topic": "Medicare", "correctText": "PACE", "rationales": {"I21_C0": "Not best. A Medigap option requiring network providers for full benefits, not the cost plan described.", "I21_C1": "Correct. PACE combines Medicare/Medicaid services for frail older adults living in the community; it is not general Medigap.", "I21_C2": "Not best. QMBP helps pay Medicare premiums/cost-sharing; it is not the integrated medical-social long-term care model.", "I21_C3": "Not best. SLMB pays Part B premiums; it is not PACE."}}, {"num": 23, "stem": "Medicare __________ is a type of Medigap insurance that requires enrollees to use a network of providers to receive full benefits, which may result in lower premiums for enrollees.", "options": [{"id": "I22_C0", "text": "PACE"}, {"id": "I22_C1", "text": "PLUS"}, {"id": "I22_C2", "text": "SELECT"}, {"id": "I22_C3", "text": "SUPPLEMENT"}], "correct": "I22_C2", "topic": "Medicare", "correctText": "SELECT", "rationales": {"I22_C0": "Not best. PACE combines Medicare/Medicaid services for frail older adults living in the community; it is not general Medigap.", "I22_C1": "Not best. Not the standard Medigap network option term.", "I22_C2": "Correct. Medicare SELECT is a Medigap policy requiring use of network providers for full benefits, often lowering premiums.", "I22_C3": "Not best. Supplement is the broad category; SELECT is the specific network-based Medigap type."}}, {"num": 24, "stem": "The Balanced Budget Act of 1997 allows certain health care providers to withdraw from Medicare and enter into private contracts with their Medicare patients, which requires “opting out” of Medicare for at least __________ years for all covered items and services furnished to Medicare beneficiaries.", "options": [{"id": "I23_C0", "text": "2"}, {"id": "I23_C1", "text": "4"}, {"id": "I23_C2", "text": "6"}, {"id": "I23_C3", "text": "8"}], "correct": "I23_C0", "topic": "Medicare", "correctText": "2", "rationales": {"I23_C0": "Correct. Opting out requires a two-year Medicare exclusion period for covered services to Medicare beneficiaries.", "I23_C1": "Not best. Longer than the standard opt-out period.", "I23_C2": "Not best. Longer than the standard opt-out period.", "I23_C3": "Not best. Longer than the standard opt-out period."}}, {"num": 25, "stem": "An advance beneficiary notice of noncoverage (ABN) is a written document provided to a Medicare beneficiary by a supplier, physician, or provider, the ABN must be presented to the patient __________.", "options": [{"id": "I24_C0", "text": "after Medicare has denied payment for the service"}, {"id": "I24_C1", "text": "at least one month before providing the service"}, {"id": "I24_C2", "text": "on the day the service or treatment is provided"}, {"id": "I24_C3", "text": "prior to providing the service or treatment"}], "correct": "I24_C3", "topic": "Medicare", "correctText": "prior to providing the service or treatment", "rationales": {"I24_C0": "Not best. Too late; an ABN must warn the beneficiary before the service/treatment.", "I24_C1": "Not best. ABN must be before the service, but not specifically one month before.", "I24_C2": "Not best. Same-day can be problematic if it is not meaningfully before the service; the key word is prior.", "I24_C3": "Correct. ABN must be presented before the service/treatment so the patient can decide whether to accept financial responsibility."}}, {"num": 26, "stem": "A Medicare medical necessity denial is a denial of otherwise covered services that were found to be not __________.", "options": [{"id": "I25_C0", "text": "cost effective and necessary"}, {"id": "I25_C1", "text": "in compliance with critical pathways"}, {"id": "I25_C2", "text": "necessary and frequent"}, {"id": "I25_C3", "text": "reasonable and necessary"}], "correct": "I25_C3", "topic": "Medicare", "correctText": "reasonable and necessary", "rationales": {"I25_C0": "Not best. Cost effectiveness alone is not the Medicare medical necessity phrase.", "I25_C1": "Not best. Clinical pathways may guide care, but the Medicare denial language is reasonable and necessary.", "I25_C2": "Not best. Frequency can matter in coverage policy, but the standard phrase is not this.", "I25_C3": "Correct. Medical necessity denial means the service was not considered reasonable and necessary."}}, {"num": 27, "stem": "Medicare will award an assigned claim conditional primary payer status and process the claim when a __________.", "options": [{"id": "I26_C0", "text": "patient who is physically or mentally impaired files a claim with the primary payer"}, {"id": "I26_C1", "text": "plan considered primary to Medicare issues a denial of payment that is under appeal"}, {"id": "I26_C2", "text": "liability payer responds by processing a submitted claim within 120 days of filing"}, {"id": "I26_C3", "text": "workers’ compensation claim has been approved and the provider reimbursed"}], "correct": "I26_C1", "topic": "Medicare", "correctText": "plan considered primary to Medicare issues a denial of payment that is under appeal", "rationales": {"I26_C0": "Not best. This does not create Medicare conditional primary payer status.", "I26_C1": "Correct. Medicare may process an assigned claim conditionally when the primary plan denies and that denial is under appeal.", "I26_C2": "Not best. Conditional payment usually appears when primary payment is delayed or unresolved, not when the payer processes within the window.", "I26_C3": "Not best. If workers’ compensation approved and reimbursed, Medicare is not stepping in as conditional primary payer."}}, {"num": 28, "stem": "A Medicare-Medicaid (Medi-Medi) crossover plan provides both Medicare and Medicaid coverage to __________ beneficiaries with low incomes.", "options": [{"id": "I27_C0", "text": "Medicaid"}, {"id": "I27_C1", "text": "Medicare"}, {"id": "I27_C2", "text": "Medigap"}, {"id": "I27_C3", "text": "TRICARE"}], "correct": "I27_C1", "topic": "Medicare", "correctText": "Medicare", "rationales": {"I27_C0": "Not best. Medicaid is a public assistance program for eligible low-income individuals, not supplemental insurance for Original Medicare gaps.", "I27_C1": "Correct. Medi-Medi describes Medicare beneficiaries who also have Medicaid because of low income/eligibility.", "I27_C2": "Not best. Medigap is private supplemental insurance, not Medicaid crossover.", "I27_C3": "Not best. TRICARE is military health coverage, not Medi-Medi crossover."}}, {"num": 29, "stem": "A simplified roster billing process was developed to enable Medicare beneficiaries to participate in mass __________ programs offered by public health clinics and other entities that bill Medicare payers.", "options": [{"id": "I28_C0", "text": "durable medical equipment"}, {"id": "I28_C1", "text": "PPV and influenza virus vaccination"}, {"id": "I28_C2", "text": "preventive care and screening"}, {"id": "I28_C3", "text": "well baby and well childcare"}], "correct": "I28_C1", "topic": "Medicare", "correctText": "PPV and influenza virus vaccination", "rationales": {"I28_C0": "Not best. Roster billing here is not for DME; it was simplified for mass vaccination programs.", "I28_C1": "Correct. Roster billing simplified mass billing for pneumococcal pneumonia vaccine and influenza virus vaccination programs.", "I28_C2": "Not best. Too broad; the tested mass roster billing examples are PPV and influenza vaccination.", "I28_C3": "Not best. Not Medicare-focused and not the roster billing program in the stem."}}, {"num": 30, "stem": "A physician who does not accept Medicare and has signed an agreement to be excluded from the Medicare program is referred to as a(n) __________ provider.", "options": [{"id": "I29_C0", "text": "nonparticipating"}, {"id": "I29_C1", "text": "opt-out"}, {"id": "I29_C2", "text": "participating"}, {"id": "I29_C3", "text": "private"}], "correct": "I29_C1", "topic": "Medicare", "correctText": "opt-out", "rationales": {"I29_C0": "Not best. A nonparticipating provider has not signed a participation agreement for assignment on all claims, but is not excluded by opt-out agreement.", "I29_C1": "Correct. An opt-out provider signs an agreement to be excluded from Medicare and privately contracts with Medicare beneficiaries.", "I29_C2": "Not best. Participating providers accept Medicare assignment according to participation rules; opposite of opting out.", "I29_C3": "Not best. Private is not the formal Medicare provider status in this question."}}];
+
+let soundOn = true;
+let cardIndex = Number(localStorage.getItem('medicare_cardIndex')||0);
+let mastered = JSON.parse(localStorage.getItem('medicare_mastered')||'{}');
+let studyCards = JSON.parse(localStorage.getItem('medicare_studyCards')||'{}');
+let practiceIndex = 0;
+let practiceState = JSON.parse(localStorage.getItem('medicare_practiceState')||'{}');
+let practiceFlags = JSON.parse(localStorage.getItem('medicare_practiceFlags')||'{}');
+let testIndex = 0;
+let testAnswers = {};
+let testFlags = {};
+let timer = null;
+let timeLeft = 30;
+let testStarted = false;
+
+function go(id){
+  document.body.classList.add('page-mode');
+  document.querySelectorAll('section').forEach(sec=>sec.classList.toggle('active-page', sec.id===id));
+  document.querySelectorAll('.navbtn').forEach(b=>{
+    const target = b.getAttribute('onclick')||'';
+    b.classList.toggle('active', target.includes("'"+id+"'") || target.includes('"'+id+'"'));
+  });
+  const nav=document.querySelector('nav.sticky');
+  if(nav) nav.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function beep(kind='good'){
+  if(!soundOn) return;
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    if(kind==='bad'){o.frequency.value=120; g.gain.value=.08;} else {o.frequency.value=620; g.gain.value=.06;}
+    o.start();
+    setTimeout(()=>{o.frequency.value = kind==='bad'?85:880},70);
+    setTimeout(()=>{o.stop(); ctx.close();},150);
+  }catch(e){}
+}
+function toggleSound(){soundOn=!soundOn; document.getElementById('soundToggle').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off'}
+function renderLessons(){
+  document.getElementById('lessonGrid').innerHTML=LESSONS.map((l,i)=>`
+    <article class="lesson-card">
+      <div class="icon">${l.icon}</div><span class="tag">${l.tag}</span>
+      <h3>${l.title}</h3><p>${l.body}</p>
+      <ul>${l.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
+    </article>`).join('');
+}
+function renderFlash(){
+  cardIndex = Math.max(0, Math.min(cardIndex, FLASHCARDS.length-1));
+  const c=FLASHCARDS[cardIndex];
+  const fcard = document.getElementById('flashcard');
+  fcard.classList.remove('flipped');
+  fcard.classList.toggle('study', !!studyCards[cardIndex]);
+  document.getElementById('cardFront').textContent=c.front;
+  document.getElementById('cardBackTitle').textContent=c.front;
+  document.getElementById('cardBack').textContent=c.back;
+  document.getElementById('cardCheck').textContent=c.check;
+  document.getElementById('cardAnswer').textContent=c.answer;
+  const chip=document.getElementById('cardStudyChip'); if(chip) chip.classList.toggle('show', !!studyCards[cardIndex]);
+  document.getElementById('flashDots').innerHTML=FLASHCARDS.map((_,i)=>`<button class="dot ${i===cardIndex?'current':''} ${mastered[i]?'done':''} ${studyCards[i]?'study':''}" onclick="setCard(${i})">${i+1}</button>`).join('');
+  localStorage.setItem('medicare_cardIndex',cardIndex);
+  updateStats();
+}
+function setCard(i){cardIndex=i; renderFlash()}
+function handleCardClick(event){
+  // The card should flip naturally when students click the card,
+  // but Reveal answer and other controls must never trigger a flip.
+  const protectedArea = event.target.closest('.reveal-guard, .answerReveal, summary, button, a, input, textarea, select, label');
+  if(protectedArea) return;
+  flipCard(event);
+}
+function flipCard(event){
+  if(event){event.preventDefault(); event.stopPropagation();}
+  const details=document.querySelector('.answerReveal');
+  if(details) details.open=false;
+  document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+function nextCard(e){e.stopPropagation(); cardIndex=(cardIndex+1)%FLASHCARDS.length; renderFlash()}
+function prevCard(e){e.stopPropagation(); cardIndex=(cardIndex-1+FLASHCARDS.length)%FLASHCARDS.length; renderFlash()}
+function masterCard(e){e.stopPropagation(); mastered[cardIndex]=true; delete studyCards[cardIndex]; localStorage.setItem('medicare_mastered',JSON.stringify(mastered)); localStorage.setItem('medicare_studyCards',JSON.stringify(studyCards)); beep('good'); renderFlash()}
+function studyCard(e){e.stopPropagation(); studyCards[cardIndex]=!studyCards[cardIndex]; localStorage.setItem('medicare_studyCards',JSON.stringify(studyCards)); renderFlash()}
+function letter(i){return String.fromCharCode(65+i)}
+function shuffle(arr){return arr.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+function strategyFor(q){
+  const s=q.stem.toLowerCase();
+  if(s.includes('part a') && s.includes('claim')) return 'Look for two clues together: Part A + reimbursement. Part A is the facility/institutional side, so think UB-04 before CMS-1500.';
+  if(s.includes('part a')) return 'Look for the service category. Part A is hospital/inpatient, skilled nursing facility, hospice, and some home health. Hospice is for terminal illness; the goal is comfort. Palliative means comfort-focused care, not curative treatment.';
+  if(s.includes('part b')) return 'The clue is physician, outpatient, durable medical equipment, or preventive/medical services. That points to Part B, not the inpatient facility side.';
+  if(s.includes('part c') || s.includes('managed care') || s.includes('private fee-for-service')) return 'When the stem says managed care, private plan, or Medicare-approved private option, think Part C/Medicare Advantage. Do not treat it like Original Medicare only.';
+  if(s.includes('prescription') || s.includes('medication coverage')) return 'Prescription medication coverage is the clue. In Medicare language, drug coverage points to Part D.';
+  if(s.includes('advance beneficiary') || s.includes('abn')) return 'ABN is about timing and patient choice. It must be given before the service when Medicare may not pay, so the patient can decide whether to accept possible financial responsibility.';
+  if(s.includes('summary notice') || s.includes('msn')) return 'Ask: who receives the document? MSN goes to the patient/beneficiary. Remittance advice goes to the provider or biller.';
+  if(s.includes('remittance')) return 'Do not mix up patient documents and provider documents. Remittance advice explains payment/denial details to the provider side.';
+  if(s.includes('initial enrollment')) return 'This is a timeline clue: 3 months before the birthday month + the birthday month + 3 months after = 7 months.';
+  if(s.includes('general enrollment')) return 'General Enrollment Period is the backup window for someone who missed the normal enrollment opportunity. Connect it with January 1 through March 31.';
+  if(s.includes('special enrollment')) return 'Special Enrollment Period is not random extra time. It protects someone who delayed Part B because they had qualifying employer coverage.';
+  if(s.includes('benefit period')) return 'For a benefit period, focus on the ending rule: it ends after 60 consecutive days out of the hospital or skilled nursing facility.';
+  if(s.includes('lifetime reserve')) return 'The number clue is 60 lifetime reserve days. They are limited and used only once during the beneficiary’s lifetime.';
+  if(s.includes('medical necessity')) return 'Medicare’s exact test phrase is reasonable and necessary. If the answer does not say that, be suspicious.';
+  if(s.includes('hospice')) return 'Hospice means terminal illness and comfort-focused care. The main purpose is palliation: comfort, symptom relief, and dignity—not curing the disease.';
+  if(s.includes('medigap') || s.includes('supplemental')) return 'Medigap fills cost gaps left by Original Medicare. Do not confuse it with Medicaid, Part C, or PACE.';
+  if(s.includes('select')) return 'SELECT is the network-based Medigap idea. The clue is using network providers to receive full benefits, often with lower premiums.';
+  if(s.includes('pace')) return 'PACE combines Medicare and Medicaid with medical, social, and long-term care for frail people living in the community.';
+  if(s.includes('qmb')) return 'QMB is the broad cost-sharing help: premiums, deductibles, coinsurance, and copayments. SLMB is narrower and points to Part B premiums.';
+  if(s.includes('slmb')) return 'SLMB is easier if you attach it to one idea: help with Part B premiums. Do not make it broader than it is.';
+  if(s.includes('qdwi')) return 'QDWI is about certain disabled working individuals who need help paying Part A premiums after returning to work.';
+  if(s.includes('conditional primary payer') || s.includes('under appeal')) return 'The appeal clue matters. Medicare may process conditionally when the payer that should be primary denies payment and that denial is under appeal.';
+  if(s.includes('roster')) return 'Roster billing is not for every preventive service. In this Medicare context, connect it with mass PPV and influenza vaccination programs.';
+  if(s.includes('opt') || s.includes('excluded from medicare')) return 'If the provider signs an agreement to be excluded from Medicare and contracts privately, the formal term is opt-out provider—not simply private or nonparticipating.';
+  return 'Read the stem in this order: What category is being tested? Who receives the document? Which form or period fits? Then choose the answer that matches that exact clue.';
+}
+function buildQuestionHTML(q, mode, idx, stateObj){
+  const answered = stateObj[idx];
+  const opts = q.options;
+  return `<div class="q-top"><span class="tag">${mode==='test'?'Challenge Test':'Guided Practice'} · Question ${idx+1} of ${QUESTIONS.length}</span>${mode==='test'?`<span class="timer" id="timer">30</span>`:''}</div>
+    <div class="q-stem">${q.stem}</div>
+    <div class="options">${opts.map((o,i)=>{
+      let cls=''; if(answered){ if(o.id===q.correct) cls='correct'; else if(answered===o.id) cls='wrong';}
+      return `<button class="opt ${cls}" onclick="${mode==='test'?'answerTest':'answerPractice'}(${idx},'${o.id}')"><span class="letter">${letter(i)}</span><span>${o.text}</span></button>`
+    }).join('')}</div>
+    <div class="rationale ${answered?'show':''}" id="${mode}Rat">
+      <div class="teacher-note"><div class="avatar"></div><div><strong>Strategy from Hilary</strong><br>${strategyFor(q)}</div></div>
+      <div class="rat-list">${q.options.map((o,i)=>`<div class="rat-item ${o.id===q.correct?'good':''}"><strong>${letter(i)}. ${o.text}</strong><br>${q.rationales[o.id]}</div>`).join('')}</div>
+    </div>`;
+}
+function renderPractice(){
+  document.getElementById('practiceCard').innerHTML=buildQuestionHTML(QUESTIONS[practiceIndex],'practice',practiceIndex,practiceState);
+  document.getElementById('practiceMap').innerHTML=QUESTIONS.map((q,i)=>{
+    let cls=i===practiceIndex?'current':(practiceState[i]?(practiceState[i]===q.correct?'correct':'missed'):'');
+    if(practiceFlags[i]) cls+=' flag';
+    return `<button class="qpill ${cls}" onclick="practiceIndex=${i};renderPractice()">${i+1}</button>`;
+  }).join('');
+  updateStats();
+}
+function answerPractice(idx,id){
+  practiceState[idx]=id; localStorage.setItem('medicare_practiceState',JSON.stringify(practiceState));
+  beep(id===QUESTIONS[idx].correct?'good':'bad');
+  renderPractice();
+}
+function movePractice(n){practiceIndex=(practiceIndex+n+QUESTIONS.length)%QUESTIONS.length; renderPractice();}
+function flagPractice(){practiceFlags[practiceIndex]=!practiceFlags[practiceIndex]; localStorage.setItem('medicare_practiceFlags',JSON.stringify(practiceFlags)); renderPractice();}
+function startTest(){
+  testStarted=true; testIndex=0; testAnswers={}; testFlags={}; document.getElementById('results').classList.remove('show');
+  renderTest(); startTimer();
+}
+function renderTest(){
+  if(!testStarted){document.getElementById('testCard').innerHTML='<div class="q-stem">Press Start to begin the 30-question challenge.</div>'; renderTestMap(); return;}
+  document.getElementById('testCard').innerHTML=buildQuestionHTML(QUESTIONS[testIndex],'test',testIndex,testAnswers);
+  renderTestMap();
+  const t=document.getElementById('timer'); if(t) t.textContent=timeLeft;
+}
+function renderTestMap(){
+  document.getElementById('testMap').innerHTML=QUESTIONS.map((q,i)=>{
+    let cls=i===testIndex?'current':(testAnswers[i]?(testAnswers[i]===q.correct?'correct':'missed'):'');
+    if(testFlags[i]) cls+=' flag';
+    return `<button class="qpill ${cls}" onclick="testIndex=${i};timeLeft=30;renderTest();startTimer()">${i+1}</button>`;
+  }).join('');
+}
+function startTimer(){
+  clearInterval(timer); timeLeft=30;
+  timer=setInterval(()=>{
+    timeLeft--; const t=document.getElementById('timer'); if(t){t.textContent=timeLeft; t.classList.toggle('danger',timeLeft<=8)}
+    if(timeLeft<=0){clearInterval(timer); if(!testAnswers[testIndex]){testAnswers[testIndex]='TIMEOUT'}; nextTest();}
+  },1000);
+}
+function answerTest(idx,id){
+  if(testAnswers[idx]) return;
+  testAnswers[idx]=id; beep(id===QUESTIONS[idx].correct?'good':'bad');
+  renderTest();
+  setTimeout(nextTest,650);
+}
+function nextTest(){
+  clearInterval(timer);
+  if(testIndex<QUESTIONS.length-1){testIndex++; renderTest(); startTimer();} else {submitTest();}
+}
+function flagCurrent(){if(!testStarted) return; testFlags[testIndex]=!testFlags[testIndex]; renderTestMap()}
+function submitTest(){
+  clearInterval(timer); if(!testStarted) return;
+  let correct=0; QUESTIONS.forEach((q,i)=>{if(testAnswers[i]===q.correct) correct++});
+  const pct=Math.round(correct/QUESTIONS.length*100);
+  localStorage.setItem('medicare_latestScore', pct+'%');
+  const missed=QUESTIONS.map((q,i)=>({q,i,ans:testAnswers[i]})).filter(x=>x.ans!==x.q.correct);
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').innerHTML=`
+    <h3>Test Report</h3>
+    <div class="result-grid">
+      <div class="stat"><strong>${correct}/${QUESTIONS.length}</strong>Correct</div>
+      <div class="stat"><strong>${pct}%</strong>Score</div>
+      <div class="stat"><strong>${Object.keys(testFlags).length}</strong>Flagged</div>
+      <div class="stat"><strong>${missed.length}</strong>Review</div>
+    </div>
+    <div class="cert"><h3>Review Targets</h3>${missed.length?missed.map(x=>`<p><strong>Q${x.i+1}:</strong> ${x.q.stem}<br><em>Correct answer:</em> ${x.q.correctText}</p>`).join(''):'<p>Beautiful. No missed questions in this attempt.</p>'}</div>`;
+  testStarted=false; updateStats(); generateSummary();
+}
+function updateStats(){
+  document.getElementById('statCards').textContent=Object.keys(mastered).length+'/'+FLASHCARDS.length;
+  document.getElementById('statPractice').textContent=Object.keys(practiceState).length+'/'+QUESTIONS.length;
+  document.getElementById('statScore').textContent=localStorage.getItem('medicare_latestScore')||'--';
+}
+function saveReflection(){
+  ['ref1','ref2','ref3','ref4'].forEach(id=>localStorage.setItem('medicare_'+id,document.getElementById(id).value));
+  beep('good'); generateSummary();
+}
+function loadReflection(){['ref1','ref2','ref3','ref4'].forEach(id=>{document.getElementById(id).value=localStorage.getItem('medicare_'+id)||''})}
+function generateSummary(){
+  const score=localStorage.getItem('medicare_latestScore')||'Not submitted yet';
+  const practiceDone=Object.keys(practiceState).length;
+  const masteredCount=Object.keys(mastered).length;
+  const studyCardCount=Object.keys(studyCards).length;
+  const practiceFlagCount=Object.keys(practiceFlags).length;
+  const text=`<h3>Student Summary</h3>
+  <p><strong>Flashcards mastered:</strong> ${masteredCount}/${FLASHCARDS.length}</p>
+  <p><strong>Flashcards marked need to study:</strong> ${studyCardCount}</p>
+  <p><strong>Practice attempted:</strong> ${practiceDone}/${QUESTIONS.length}</p>
+  <p><strong>Practice questions marked need to study:</strong> ${practiceFlagCount}</p>
+  <p><strong>Latest test score:</strong> ${score}</p>
+  <p><strong>Reflection 1 — Clues that helped:</strong><br>${document.getElementById('ref1').value||'Not answered yet.'}</p>
+  <p><strong>Reflection 2 — Terms still confusing:</strong><br>${document.getElementById('ref2').value||'Not answered yet.'}</p>
+  <p><strong>Reflection 3 — Review plan:</strong><br>${document.getElementById('ref3').value||'Not answered yet.'}</p>
+  <p><strong>Reflection 4 — Claim-thinking rule:</strong><br>${document.getElementById('ref4').value||'Not answered yet.'}</p>`;
+  document.getElementById('summaryBox').innerHTML=text;
+  return text.replace(/<[^>]+>/g,'\n').replace(/\n+/g,'\n').trim();
+}
+function copySummary(){
+  const text=generateSummary();
+  navigator.clipboard.writeText(text).then(()=>{document.getElementById('summaryBox').insertAdjacentHTML('beforeend','<p><strong>Copied.</strong></p>')});
+}
+function printFull(){
+  saveReflection();
+  const print = document.getElementById('printArea');
+  print.innerHTML = `<h1>Medicare Mastery Lab — Printable Packet</h1>
+    <h2>Lessons</h2>${LESSONS.map(l=>`<div class="lesson-card"><h3>${l.icon} ${l.title}</h3><p>${l.body}</p><ul>${l.bullets.map(b=>`<li>${b}</li>`).join('')}</ul></div>`).join('')}
+    <h2>Flashcards</h2>${FLASHCARDS.map((c,i)=>`<div class="lesson-card"><h3>${i+1}. ${c.front}</h3><p><strong>Back:</strong> ${c.back}</p><p><strong>Concept check:</strong> ${c.check}</p><p><strong>Answer:</strong> ${c.answer}</p><p><strong>Study flag:</strong> ${studyCards[i]?'Need to study':'Not flagged'}</p></div>`).join('')}
+    <h2>Question Bank with Rationales</h2>${QUESTIONS.map((q,i)=>`<div class="q-card"><h3>Q${i+1}. ${q.stem}</h3>${q.options.map((o,j)=>`<p><strong>${letter(j)}. ${o.text}</strong> ${o.id===q.correct?'✓':''}<br>${q.rationales[o.id]}</p>`).join('')}</div>`).join('')}
+    <h2>Student Reflection</h2><div>${document.getElementById('summaryBox').innerHTML}</div>`;
+  setTimeout(()=>window.print(),100);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  renderLessons(); renderFlash(); renderPractice(); renderTest(); loadReflection(); generateSummary(); updateStats(); go('dashboard');
+});
+</script>
+</body>
+</html>
